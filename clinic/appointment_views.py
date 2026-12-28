@@ -1,6 +1,6 @@
 from datetime import datetime, time, timedelta
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Max
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -107,7 +107,7 @@ class AppointmentView(APIView):
                 )
                 write_audit(request, "APPOINTMENT_BOOKED", "appointments", appointment.id,
                             new_value=AppointmentSerializer(appointment).data)
-        except IntegrityError:
+        except (IntegrityError, OperationalError):
             if idempotency_key:
                 existing = Appointment.objects.filter(idempotency_key=idempotency_key).first()
                 if existing:
