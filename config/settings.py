@@ -65,6 +65,8 @@ DATABASES = {
         ssl_require=bool(os.environ.get("DATABASE_URL")),
     )
 }
+if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    DATABASES["default"].setdefault("OPTIONS", {})["timeout"] = 20
 
 AUTH_USER_MODEL = "accounts.User"
 
