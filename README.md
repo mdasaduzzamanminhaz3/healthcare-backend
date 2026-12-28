@@ -68,3 +68,9 @@ approval gate (403 before approval, 200 after).
 - `POST /api/billing/invoices/`, `POST /api/billing/invoices/{id}/transactions/`,
   `GET /api/billing/summary/`
 - `GET /api/admin/analytics/`, `GET /api/admin/audit-logs/`
+
+## Database ERD
+
+![ERD](docs/erd.svg)
+
+Editable source: [docs/erd.excalidraw](docs/erd.excalidraw) (open it in Excalidraw).
