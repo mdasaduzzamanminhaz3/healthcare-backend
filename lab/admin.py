@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import LabOrder, LabReport
+
+admin.site.register([LabOrder, LabReport])
