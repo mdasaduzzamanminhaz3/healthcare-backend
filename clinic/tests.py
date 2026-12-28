@@ -53,9 +53,19 @@ class HealthcareFlowTests(TransactionTestCase):
             format="json", HTTP_IDEMPOTENCY_KEY=key)
 
     def test_concurrent_booking_only_one_wins(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        token = str(RefreshToken.for_user(self.users[Role.PATIENT]).access_token)
+
         def attempt(key):
+            client = APIClient()
+            client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
             try:
-                return self.book(key).status_code
+                return client.post(
+                    "/api/appointments/",
+                    {"doctor_id": str(self.doctor.id),
+                     "appointment_date": self.date, "slot_time": "10:00"},
+                    format="json", HTTP_IDEMPOTENCY_KEY=key).status_code
             finally:
                 connection.close()
 

@@ -1,4 +1,5 @@
-from datetime import datetime, time, timedelta
+import time as time_module
+from datetime import datetime, timedelta
 
 from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Max
@@ -45,6 +46,17 @@ class AppointmentView(APIView):
         return Response(AppointmentSerializer(qs, many=True).data)
 
     def post(self, request):
+        for attempt in range(5):
+            try:
+                return self._book(request)
+            except OperationalError:
+                if attempt == 4:
+                    return Response(
+                        {"detail": "This slot has just been booked. Please select another slot."},
+                        status=status.HTTP_409_CONFLICT)
+                time_module.sleep(0.2)
+
+    def _book(self, request):
         if request.user.role not in (Role.PATIENT, Role.RECEPTIONIST, Role.ADMIN):
             return Response({"detail": "You cannot book appointments"},
                             status=status.HTTP_403_FORBIDDEN)
@@ -107,7 +119,7 @@ class AppointmentView(APIView):
                 )
                 write_audit(request, "APPOINTMENT_BOOKED", "appointments", appointment.id,
                             new_value=AppointmentSerializer(appointment).data)
-        except (IntegrityError, OperationalError):
+        except IntegrityError:
             if idempotency_key:
                 existing = Appointment.objects.filter(idempotency_key=idempotency_key).first()
                 if existing:
